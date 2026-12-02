@@ -489,6 +489,10 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
               scrolling="no"
               frameBorder="no"
               allowFullScreen
+              // 锁住跳转：B 站嵌入播放器点画面会打开 bilibili.com（新标签或整页跳走），
+              // sandbox 去掉 allow-popups / allow-top-navigation 后这类跳转被静默拦下；
+              // 保留 scripts + same-origin，播放与控件不受影响
+              sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
               title={work.title}
             />
           ) : video ? (
