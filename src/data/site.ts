@@ -42,14 +42,9 @@ export interface Work {
   coverSize: Size;
   /**
    * 成片在 素材/ 下的相对路径，例如 "影视/信息流案例.mp4"。
-   * 本地预览走 /@fs/ 直读；生产环境用 bilibili 字段。
+   * 本地预览走 /@fs/ 直读；生产环境读 public/media/{id}.mp4（构建时拷入的成片）。
    */
   reel?: string;
-  /**
-   * B 站视频 BV 号，例如 "BV1xx411c7mD"。
-   * 生产环境预览用这个嵌 B 站播放器；留空则显示封面静帧。
-   */
-  bilibili?: string;
   /** 成片分辨率与时长（实测） */
   reelSize?: Size;
   seconds?: number;
@@ -69,19 +64,13 @@ export const MATERIALS_ROOT = "P:/Documents/Qwer/素材";
  * 成片 → 浏览器可播的 URL。
  *
  * 本地预览走 Vite 开发服务器的 /@fs/ 直读 素材/ 目录（支持 Range，可拖动进度）。
- * 生产环境用 B 站嵌入（work.bilibili 填 BV 号）；没填则返回空，预览层退回封面静帧。
+ * 生产环境读 public/media/{id}.mp4——成片直接托管在站点的 CDN 上，
+ * 用我们自己的原生播放器，无任何第三方界面。
  */
 export function reelSrc(work: Work): string {
-  if (work.bilibili) {
-    return `//player.bilibili.com/player.html?bvid=${work.bilibili}&high_quality=1&danmaku=0`;
-  }
-  if (!work.reel || !import.meta.env.DEV) return "";
+  if (!work.reel) return "";
+  if (!import.meta.env.DEV) return `/media/${work.id}.mp4`;
   return `/@fs/${MATERIALS_ROOT}/${encodeURI(work.reel)}`;
-}
-
-/** 判断是否为 B 站嵌入源 */
-export function isBilibili(work: Work): boolean {
-  return !!work.bilibili;
 }
 
 /** 竖版图 / 竖屏视频：不裁切，完整显示 */
@@ -181,7 +170,6 @@ export const categories: Category[] = [
 export const works: Work[] = [
   {
     id: "ad-nice",
-    bilibili: "BV17Zse6ZEmu",
     title: "《大胃王争霸赛》纳爱斯广告案例",
     category: "film",
     cover: "/work/ad-nice.jpg",
@@ -199,7 +187,6 @@ export const works: Work[] = [
   },
   {
     id: "feed",
-    bilibili: "BV17Zse6ZEqY",
     title: "信息流案例",
     category: "film",
     cover: "/work/feed.jpg",
@@ -217,7 +204,6 @@ export const works: Work[] = [
   },
   {
     id: "series",
-    bilibili: "BV17Zse6ZEad",
     title: "微短剧案例",
     category: "film",
     cover: "/work/series.jpg",
@@ -235,7 +221,6 @@ export const works: Work[] = [
   },
   {
     id: "fenwei",
-    bilibili: "BV17Zse6ZEYc",
     title: "《粉味人间》美食纪录片",
     category: "film",
     cover: "/work/fenwei.jpg",
@@ -253,7 +238,6 @@ export const works: Work[] = [
   },
   {
     id: "bingfu",
-    bilibili: "BV1wDse6eENW",
     title: "《全球兵符》",
     category: "ai",
     cover: "/work/bingfu.jpg",
@@ -271,7 +255,6 @@ export const works: Work[] = [
   },
   {
     id: "cat",
-    bilibili: "BV17Zse6ZEtQ",
     title: "《末日小猫》",
     category: "ai",
     cover: "/work/cat.jpg",
@@ -289,7 +272,6 @@ export const works: Work[] = [
   },
   {
     id: "renxia",
-    bilibili: "BV1qZse6ZEvc",
     title: "赛博任侠",
     category: "ai",
     cover: "/work/renxia.jpg",
@@ -307,7 +289,6 @@ export const works: Work[] = [
   },
   {
     id: "ae",
-    bilibili: "BV17Zse6ZE2X",
     title: "AE 动画 K 帧案例",
     category: "3d",
     cover: "/work/ae.jpg",
@@ -325,7 +306,6 @@ export const works: Work[] = [
   },
   {
     id: "vfx",
-    bilibili: "BV17Zse6ZEYf",
     title: "VFX 特效案例",
     category: "3d",
     cover: "/work/vfx.jpg",
@@ -343,7 +323,6 @@ export const works: Work[] = [
   },
   {
     id: "deep",
-    bilibili: "BV17Zse6ZEb7",
     title: "《头文字deep》",
     category: "3d",
     cover: "/work/deep.jpg",

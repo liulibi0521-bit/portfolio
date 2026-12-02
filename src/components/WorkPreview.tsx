@@ -7,7 +7,7 @@ import {
 } from "react";
 import Overlay from "./Overlay";
 import { IconChevronRight, IconPause, IconPlay, IconVolume, IconVolumeMute, IconFullscreen, IconFullscreenExit } from "./Icons";
-import { categories, isTall, isBilibili, reelSrc, works, type Work } from "../data/site";
+import { categories, isTall, reelSrc, works, type Work } from "../data/site";
 
 const catName = new Map(categories.map((c) => [c.id, c.name]));
 
@@ -184,10 +184,8 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
    */
   const kbMode = useRef(false);
 
-  /** 成片只在本地预览时从 素材/ 直读；打包后为空，预览层自动退回封面静帧 */
+  /** 成片：本地预览从 素材/ 直读，生产环境读站点 CDN 上的 /media/ 成片 */
   const video = reelSrc(work);
-  /** B 站嵌入：生产环境用 iframe 播 B 站视频 */
-  const bilibiliSrc = isBilibili(work) ? video : "";
   /** 竖屏成片或竖版海报：不裁切，完整显示 */
   const tall = isTall(video ? work.reelSize : work.coverSize);
   /**
@@ -392,8 +390,8 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
   }, [prev.id, next.id, onNavigate]);
 
   const hud = (
-    <div className={`pv__hud${bilibiliSrc ? " pv__hud--bare" : ""}`} ref={hudRef}>
-      {bilibiliSrc ? null : video ? (
+    <div className="pv__hud" ref={hudRef}>
+      {video ? (
         <>
           <button className="icon-btn" onClick={toggle} aria-label={playing ? "暂停" : "播放"}>
             {playing ? <IconPause size={15} /> : <IconPlay size={15} />}
@@ -467,13 +465,11 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
           data-clickable={video ? "1" : undefined}
           data-hud={video ? (hudOn ? "on" : "off") : "on"}
           style={{ ["--poster" as string]: `url("${work.cover}")`, ["--ar" as string]: ar }}
-          onPointerMove={video && !bilibiliSrc ? onStageMove : undefined}
-          onPointerLeave={video && !bilibiliSrc ? onStageLeave : undefined}
+          onPointerMove={video ? onStageMove : undefined}
+          onPointerLeave={video ? onStageLeave : undefined}
           onTouchStart={isMobileFs ? onTouchStart : undefined}
           onTouchEnd={isMobileFs ? onTouchEnd : undefined}
           onPointerDown={(e) => {
-            // B 站 iframe 有自己的控件，不拦截点击
-            if (bilibiliSrc) return;
             // 画面本身也能点：自动播放被内嵌面板拦掉时，按一下就直接播，不用再去找播放键
             if (!video) return;
             if ((e.target as HTMLElement).closest(".pv__hud, .pv__bigplay")) return;
@@ -482,20 +478,7 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
             toggle();
           }}
         >
-          {bilibiliSrc ? (
-            <iframe
-              className="pv__bilibili"
-              src={bilibiliSrc}
-              scrolling="no"
-              frameBorder="no"
-              allowFullScreen
-              // 锁住跳转：B 站嵌入播放器点画面会打开 bilibili.com（新标签或整页跳走），
-              // sandbox 去掉 allow-popups / allow-top-navigation 后这类跳转被静默拦下；
-              // 保留 scripts + same-origin，播放与控件不受影响
-              sandbox="allow-scripts allow-same-origin allow-presentation allow-forms"
-              title={work.title}
-            />
-          ) : video ? (
+          {video ? (
             <video
               ref={videoRef}
               src={video}
@@ -534,7 +517,7 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
             <img className="pv__still" src={work.cover} alt={`${work.title} 画面`} decoding="async" />
           )}
 
-          {!bilibiliSrc && video && !playing && (
+          {video && !playing && (
             <button
               type="button"
               className="pv__bigplay"
@@ -544,7 +527,7 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
               <IconPlay size={22} />
             </button>
           )}
-          {!bilibiliSrc && video && playing && stalled && (
+          {video && playing && stalled && (
             <span className="pv__loading mono" role="status">
               画面加载中…
             </span>
