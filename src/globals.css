@@ -1541,6 +1541,41 @@ a {
   inset: auto 10px 10px 10px;
 }
 
+/* B 站嵌入：播放器自带进度条、时间与倍速，我们不再叠假进度条；
+   左右切换只留两侧边缘居中的箭头，避开 B 站顶部标题和底部控件区。
+   容器本身不吃指针（pointer-events: none），点画面照样归 iframe。 */
+.pv__hud.pv__hud--bare {
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  pointer-events: none;
+}
+
+.pv__hud--bare .pv__nav {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.pv__hud--bare .pv__nav .icon-btn {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: auto;
+}
+
+.pv__hud--bare .pv__nav .icon-btn:first-child {
+  left: 12px;
+}
+
+.pv__hud--bare .pv__nav .icon-btn:last-child {
+  right: 12px;
+}
+
 .pv--mobile-fs .pv__hud .icon-btn {
   width: 30px;
   height: 30px;

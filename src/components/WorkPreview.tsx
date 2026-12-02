@@ -392,16 +392,8 @@ export default function WorkPreview({ work, onClose, onNavigate }: Props) {
   }, [prev.id, next.id, onNavigate]);
 
   const hud = (
-    <div className="pv__hud" ref={hudRef}>
-      {bilibiliSrc ? (
-        <>
-          <span className="pv__hudtime">B 站播放</span>
-          <span className="pv__bar pv__hudbar" style={{ ["--p" as string]: "100%" }}>
-            <i style={{ opacity: 0.35 }} />
-          </span>
-          <span className="pv__hudtime mono">{work.duration}</span>
-        </>
-      ) : video ? (
+    <div className={`pv__hud${bilibiliSrc ? " pv__hud--bare" : ""}`} ref={hudRef}>
+      {bilibiliSrc ? null : video ? (
         <>
           <button className="icon-btn" onClick={toggle} aria-label={playing ? "暂停" : "播放"}>
             {playing ? <IconPause size={15} /> : <IconPlay size={15} />}
